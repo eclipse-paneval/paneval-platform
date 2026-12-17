@@ -21,6 +21,13 @@ describe('auth api', () => {
     })
   })
 
+  it('rejects an incomplete sign-in status without caching it', async () => {
+    vi.spyOn(httpClient, 'get').mockResolvedValue({ data: {} })
+
+    await expect(getOidcStatus()).rejects.toThrow('Invalid OpenID Connect status')
+    expect(getCachedOidcStatus()).toBeUndefined()
+  })
+
   it('fetches OpenID Connect availability', async () => {
     const getSpy = vi.spyOn(httpClient, 'get').mockResolvedValue({ data: { enabled: true } })
 

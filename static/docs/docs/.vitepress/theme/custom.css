@@ -49,3 +49,21 @@
 .medium-zoom-image {
   z-index: 100;
 }
+
+/* VitePress hides its footer on pages with a sidebar by default. */
+.Layout .VPFooter.has-sidebar {
+  display: block;
+}
+
+.VPFooter .message {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+}
+
+@media (min-width: 960px) {
+  .VPFooter.has-sidebar {
+    margin-left: max(var(--vp-sidebar-width), calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)));
+  }
+}

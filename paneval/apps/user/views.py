@@ -18,6 +18,8 @@ class Login(APIView):
 
     def post(self, request, format=None):
         """Authenticate and create session."""
+        if not oidc.load_config().password_login_allowed:
+            return JsonResponse({"detail": "Use OpenID Connect to sign in."}, status=403)
         serializer = LoginSerializer(data=request.data)
         if not serializer.is_valid():
             return JsonResponse(serializer.errors, status=400)
@@ -37,7 +39,10 @@ class OIDCStatus(APIView):
 
     def get(self, request, format=None):
         """Return whether OIDC login is enabled."""
-        return JsonResponse({"enabled": oidc.load_config().enabled}, status=200)
+        config = oidc.load_config()
+        if not config.enabled and not config.password_login_allowed:
+            return JsonResponse({"detail": "OpenID Connect is unavailable."}, status=503)
+        return JsonResponse({"enabled": config.enabled}, status=200)
 
 
 class OIDCLogin(APIView):

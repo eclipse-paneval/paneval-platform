@@ -1,5 +1,5 @@
 #!/bin/bash
-set -ex
+set -e
 mkdir -p /data/log/app/paneval/
 mkdir -p /data/log/app/paneval-beat/
 mkdir -p /data/log/app/paneval-celery/
@@ -12,7 +12,7 @@ poetry run ./manage.py migrate
 if [ ! -e ~/.ssh ]; then
     mkdir ~/.ssh
 fi
-echo $PANEVAL_EXECUTOR_SSH_PRIVATE_KEY | base64 -d | tee ~/.ssh/id_ed25519
+(umask 077 && printf '%s' "$PANEVAL_EXECUTOR_SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_ed25519)
 chmod 0600 ~/.ssh/id_ed25519
 cat <<EOF > /root/.ssh/config
 Host *

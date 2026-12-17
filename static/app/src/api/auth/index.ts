@@ -20,6 +20,9 @@ export const getOidcStatus = async () => {
       timeout: OIDC_STATUS_TIMEOUT_MS
     })
     .then(({ data }) => {
+      if (typeof data?.enabled !== 'boolean') {
+        throw new Error('Invalid OpenID Connect status')
+      }
       oidcStatusCache = data
       return data
     })

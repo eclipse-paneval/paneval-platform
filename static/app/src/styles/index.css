@@ -47,3 +47,25 @@ a {
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
+
+.foundation-footer {
+  padding: 24px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.foundation-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.foundation-footer a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

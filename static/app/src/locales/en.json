@@ -69,6 +69,8 @@
       "privacy": "Privacy Policy",
       "submit": "Sign in with Eclipse",
       "redirecting": "Redirecting securely...",
+      "unavailableTitle": "Sign-in temporarily unavailable",
+      "unavailableDescription": "Close this dialog and try again later.",
       "checkingTitle": "Checking sign-in options",
       "checkingDescription": "Preparing the most secure sign-in method for your account."
     }

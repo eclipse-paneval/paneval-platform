@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import secrets
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
@@ -39,6 +38,7 @@ class OIDCConfig:
     """Runtime OIDC configuration."""
 
     enabled: bool
+    password_login_allowed: bool
     issuer_url: str
     client_id: str
     client_secret: str
@@ -59,6 +59,7 @@ def load_config() -> OIDCConfig:
 
     return OIDCConfig(
         enabled=enabled,
+        password_login_allowed=not enabled and enabled_value is not True,
         issuer_url=issuer_url,
         client_id=client_id,
         client_secret=client_secret,
@@ -185,7 +186,6 @@ def get_or_create_user(claims: Dict[str, Any], issuer: str) -> User:
 
     social_open_id = _oidc_social_open_id(issuer, subject)
     now = timezone.now()
-    extras = _account_extras(claims, issuer, subject)
     email = _claim_email(claims)
 
     with transaction.atomic():
@@ -194,7 +194,7 @@ def get_or_create_user(claims: Dict[str, Any], issuer: str) -> User:
             social_open_id=social_open_id,
         ).first()
         if account is not None:
-            account.extras = extras
+            account.extras = {}
             account.updated_at = now
             account.save(update_fields=["extras", "updated_at"])
             return User.objects.get(pk=account.user_id)
@@ -212,7 +212,6 @@ def get_or_create_user(claims: Dict[str, Any], issuer: str) -> User:
             user_id=user.pk,
             social_platform=UserSocialAccount.SocialPlat.OPENID_CONNECT,
             social_open_id=social_open_id,
-            extras=extras,
             created_at=now,
             updated_at=now,
         )
@@ -283,30 +282,6 @@ def _oidc_social_open_id(issuer: str, subject: str) -> str:
     if len(value) <= max_length:
         return value
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
-
-
-def _account_extras(
-        claims: Dict[str, Any],
-        issuer: str,
-        subject: str,
-) -> Dict[str, Any]:
-    skipped = {"at_hash", "aud", "auth_time", "c_hash", "exp", "iat", "iss", "sub"}
-    extras = {
-        key: value
-        for key, value in claims.items()
-        if key not in skipped and _is_json_value(value)
-    }
-    extras["issuer"] = issuer
-    extras["subject"] = subject
-    return extras
-
-
-def _is_json_value(value: Any) -> bool:
-    try:
-        json.dumps(value)
-    except (TypeError, ValueError):
-        return False
-    return True
 
 
 def _claim_email(claims: Dict[str, Any]) -> Optional[str]:

@@ -16,6 +16,16 @@ export default defineConfig({
     logoLink: 'https://paneval.eclipse.org',
     siteTitle: '<span class="paneval-brand"><span class="paneval-brand-mark">PE</span><span class="paneval-brand-name">PanEval</span></span>',
     // https://vitepress.dev/reference/default-theme-config
+    footer: {
+      message: [
+        '<a href="https://www.eclipse.org/">Eclipse Foundation</a>',
+        '<a href="https://www.eclipse.org/legal/privacy/">Privacy Policy</a>',
+        '<a href="https://www.eclipse.org/legal/terms-of-use/">Website Terms of Use</a>',
+        '<a href="https://www.eclipse.org/legal/compliance/">Compliance</a>',
+        '<a href="https://www.eclipse.org/legal/">Legal</a>'
+      ].join(' '),
+      copyright: 'Copyright © Eclipse Foundation AISBL. All Rights Reserved.'
+    },
     nav: [
       { text: 'Manual', link: '/manual/platform-overview' }
     ],

@@ -1,14 +1,15 @@
 /data/log/app/*/*.log {
     daily
     missingok
-    rotate 180
+    rotate 30
+    maxage 30
     dateext
     compress
     delaycompress
-    notifempty
-    create 640 nobody adm
+    ifempty
+    create 640 root adm
     sharedscripts
     postrotate
-                /usr/bin/env supervisorctl -c /etc/supervisord.conf pid && kill -USR2 `/usr/bin/env supervisorctl -c /etc/supervisord.conf pid`
+        kill -USR2 "$(cat /var/run/supervisord.pid)"
     endscript
 }
