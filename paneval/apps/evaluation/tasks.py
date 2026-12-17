@@ -75,7 +75,7 @@ def init_ssh_executor_instance(instance: str):
         _run_executor_command(
             instance,
             service.online_ssh_exe_cmd(
-                'bash -x ~/online_third_party/init.sh 2>&1 | '
+                'set -o pipefail; bash -x ~/online_third_party/init.sh 2>&1 | '
                 'tee ~/online_third_party/init.log',
             ),
         )

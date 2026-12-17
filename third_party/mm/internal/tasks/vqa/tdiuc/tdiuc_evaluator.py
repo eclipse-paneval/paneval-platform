@@ -70,16 +70,24 @@ def mpt(predictions, gt_ann, answerkey):
     for tp in question_types:
         per_ans_stat = defaultdict(int)
         for g, p in zip(res[tp + "_gt"], res[tp + "_pred"]):
+            if g == -1:
+                continue  # skip sentinel: gt answer missing from answerkey
             per_ans_stat[str(g) + "_gt"] += 1
             if g == p:
                 per_ans_stat[str(g)] += 1
         unq_acc = 0
-        for unq_ans in set(res[tp + "_gt"]):
+        valid_answers = set(g for g in res[tp + "_gt"] if g != -1)
+        for unq_ans in valid_answers:
             acc_curr_ans = (
                 per_ans_stat[str(unq_ans)] / per_ans_stat[str(unq_ans) + "_gt"]
             )
             unq_acc += acc_curr_ans
-        acc = 100 * unq_acc / len(set(res[tp + "_gt"]))
+        if not valid_answers:
+            sum_acc.append(eps)
+            print("Accuracy for %s is %.2f (no valid answers)" % (tp, 0.0))
+            result["Per_Answer_Normalization"][tp] = 0.0
+            continue
+        acc = 100 * unq_acc / len(valid_answers)
         sum_acc.append(acc + eps)
         print("Accuracy for %s is %.2f" % (tp, acc))
         result["Per_Answer_Normalization"][tp] = round(acc, 2)

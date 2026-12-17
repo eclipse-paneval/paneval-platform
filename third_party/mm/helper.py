@@ -498,12 +498,21 @@ def output(outputs, pid, port, log_path):
 
 @cli.command()
 @click.argument("port", required=True)
-def portused(port):
+@click.option("--pid", default=None, type=int, help="Server PID; exit 1 if it dies before the port opens")
+@click.option("--timeout", default=300, type=int, help="Maximum seconds to wait for the port (default 300)")
+def portused(port, pid, timeout):
     import socket
     host = "localhost"
     port = int(port)
     result = 1
+    deadline = time.time() + timeout
     while result != 0:
+        if pid is not None and not psutil.pid_exists(pid):
+            print(f"Server process {pid} exited before port {port} became available", file=sys.stderr)
+            sys.exit(1)
+        if time.time() > deadline:
+            print(f"Timed out waiting for port {port} after {timeout}s", file=sys.stderr)
+            sys.exit(1)
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
                 s.settimeout(1)

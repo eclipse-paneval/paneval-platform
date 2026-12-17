@@ -150,7 +150,7 @@ run() {
         $pythonm evalmm/server/run_server.py --port $port --tasks $tasks --checkpoint="$adapter" --output-dir $out_dir $tryrun &>$log_path &
         pid=$!
         popd
-        $pythonm helper.py portused $port
+        $pythonm helper.py portused $port --pid $pid --timeout 300
         cp -av paneval/model_zoo/vlm/api_model/* temp/
         cp ../meta.json temp/
         pushd temp

@@ -17,3 +17,5 @@ while [ 1 ]; do
         break
     fi
 done
+wait $pid
+exit $?
