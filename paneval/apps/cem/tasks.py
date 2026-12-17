@@ -460,7 +460,7 @@ def _upload_contexts_to_model(batch: models.Batch, base_key: str) -> List[str]:
 
         s = json.dumps(data, indent=2)
         key = os.path.join(base_key, f'{package}-all-ctxs.json')
-        logger.info("uploading context to %s, context: %s", key, s)
+        logger.info("Uploading %d task contexts", len(data))
         store.upload(key, s)
 
         contexts_by_task: Dict[str, List[Dict[str, Any]]] = collections.defaultdict(list)
@@ -471,7 +471,7 @@ def _upload_contexts_to_model(batch: models.Batch, base_key: str) -> List[str]:
         for task_id, ctxs in contexts_by_task.items():
             key = os.path.join(base_key, f'{package}-{task_id}-contexts.json')
             s = json.dumps(ctxs, indent=2)
-            logger.info("uploading context to %s, context: %s", key, s)
+            logger.info("Uploading %d task contexts", len(ctxs))
             store.upload(key, s)
     packages = list(contexts_by_package.keys())
     key = os.path.join(base_key, f'dags-delayed-tasks.json')
@@ -483,7 +483,7 @@ def _upload_contexts_to_model(batch: models.Batch, base_key: str) -> List[str]:
         },
         indent=2,
     )
-    logger.info('uploading dags delayed tasks to %s, content: %s', key, s)
+    logger.info('Uploading delayed tasks for batch %s', batch.pk)
     store.upload(key, s)
     packages.extend(
         pkg for pkg in batch.dags_delayed_tasks.keys()
@@ -738,7 +738,7 @@ def online_status(pid, eva: Evaluation, instance=None):
         )
 
     job = {"status": "Running" if res else "Succeed"}
-    logger.info("= = testdebug, cmd=%s, res=%s, retcode=%d, job=%r", cmd, res, result.returncode, job)
+    logger.info("Job status check finished with exit code %d", result.returncode)
     return job
 
 
@@ -835,7 +835,6 @@ def watch_batch(batch_id: int):
             _prepare_dags(batch, batch.try_sequence)
 
         results: Optional[Dict[str, Any]] = executor.service.load_batch_status(batch_id, batch.try_sequence)
-        logger.info(f'[batch_id={batch_id}] Results: %s', json.dumps(results, indent=2))
     except (executor.ExecutorUnreachable, executor.ExecutorInstanceError) as e:
         on_error.delay(
             batch_id,

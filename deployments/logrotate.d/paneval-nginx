@@ -1,0 +1,15 @@
+/data/log/nginx/paneval/*.log {
+    daily
+    rotate 30
+    maxage 30
+    missingok
+    ifempty
+    dateext
+    compress
+    delaycompress
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        nginx -s reopen
+    endscript
+}

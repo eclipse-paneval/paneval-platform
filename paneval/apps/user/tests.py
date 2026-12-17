@@ -38,6 +38,15 @@ class OIDCTests(TestCase):
         self.assertEqual(response.json(), {"enabled": False})
 
     @override_settings(**OIDC_SETTINGS)
+    def test_password_login_disabled_when_oidc_is_configured(self):
+        self.assertEqual(self.client.post("/api/users/login", {}).status_code, 403)
+
+    @override_settings(OIDC_ENABLED="1", OIDC_CLIENT_SECRET="")
+    def test_missing_required_oidc_credentials_do_not_enable_password_login(self):
+        self.assertEqual(self.client.get("/api/users/oidc/status").status_code, 503)
+        self.assertEqual(self.client.post("/api/users/login", {}).status_code, 403)
+
+    @override_settings(**OIDC_SETTINGS)
     @patch("paneval.apps.user.views.oidc.new_nonce", return_value="nonce-value")
     @patch("paneval.apps.user.views.oidc.new_state", return_value="state-value")
     @patch("paneval.apps.user.views.oidc.discover")
@@ -115,8 +124,7 @@ class OIDCTests(TestCase):
         )
         self.assertEqual(oidc_account.user_id, user.pk)
         self.assertEqual(oidc_account.social_open_id, f"{issuer}|subject-1")
-        self.assertEqual(oidc_account.extras["issuer"], issuer)
-        self.assertEqual(oidc_account.extras["subject"], "subject-1")
+        self.assertEqual(oidc_account.extras, {})
 
         email_account = UserSocialAccount.objects.get(
             social_platform=UserSocialAccount.SocialPlat.EMAIL,
@@ -143,6 +151,7 @@ class OIDCTests(TestCase):
             user_id=user.pk,
             social_platform=UserSocialAccount.SocialPlat.OPENID_CONNECT,
             social_open_id=f"{issuer}|subject-1",
+            extras={"old_claim": "discard"},
             created_at=timezone.now(),
         )
         self._set_oidc_session()
@@ -163,6 +172,7 @@ class OIDCTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(UserSocialAccount.objects.get(user_id=user.pk).extras, {})
         self.assertEqual(
             UserSocialAccount.objects.filter(
                 social_platform=UserSocialAccount.SocialPlat.OPENID_CONNECT,

@@ -25,7 +25,7 @@ type LoginForm = {
   password: string
 }
 
-type LoginMode = 'checking' | 'password' | 'sso'
+type LoginMode = 'checking' | 'password' | 'sso' | 'unavailable'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -33,15 +33,15 @@ const loginDialogStore = useLoginDialogStore()
 const { visible, redirectTo } = storeToRefs(loginDialogStore)
 const formRef = ref<FormInstance>()
 const loading = ref(false)
-const loginMode = ref<LoginMode>('password')
+const loginMode = ref<LoginMode>('checking')
 const errorMessage = ref('')
 const isPasswordVisible = ref(false)
 const activeField = ref<keyof LoginForm | null>(null)
 const visualRef = ref<HTMLElement>()
 const ssoAgreement = ref(false)
 const oidcStatusCheckId = ref(0)
-const privacyUrl = 'https://www.eclipse.org/legal/privacy.php'
-const termsUrl = 'https://www.eclipse.org/legal/termsofuse.php'
+const privacyUrl = 'https://www.eclipse.org/legal/privacy/'
+const termsUrl = 'https://www.eclipse.org/legal/terms-of-use/'
 
 const form = reactive<LoginForm>({
   username: '',
@@ -71,7 +71,7 @@ const closeDialog = () => {
 }
 
 const handleDialogClosed = () => {
-  loginMode.value = 'password'
+  loginMode.value = 'checking'
   loading.value = false
 }
 
@@ -121,7 +121,7 @@ const checkOidcAvailability = async () => {
     loginMode.value = status.enabled ? 'sso' : 'password'
   } catch {
     if (oidcStatusCheckId.value !== checkId || !visible.value) return
-    loginMode.value = 'password'
+    loginMode.value = 'unavailable'
   }
 }
 
@@ -351,7 +351,11 @@ watch(visible, (isVisible) => {
           <SsoFingerprintIcon />
         </div>
 
-        <div class="sso-panel__header">
+        <div v-if="loginMode === 'unavailable'" class="sso-panel__header" role="alert">
+          <h2 id="sso-panel-title">{{ t('auth.sso.unavailableTitle') }}</h2>
+          <p>{{ t('auth.sso.unavailableDescription') }}</p>
+        </div>
+        <div v-else class="sso-panel__header">
           <h2 id="sso-panel-title">
             {{ loginMode === 'sso' ? t('auth.sso.title') : t('auth.sso.checkingTitle') }}
           </h2>
