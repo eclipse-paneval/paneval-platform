@@ -1,0 +1,49 @@
+---
+- name: Publish the web application
+  ansible.builtin.import_playbook: frontend.yml
+  tags: [publish_site]
+  vars:
+    front_code_dir: "{{ playbook_dir }}/../static/app"
+
+- name: Publish the manual
+  ansible.builtin.import_playbook: docs.yml
+  tags: [publish_site]
+  vars:
+    front_code_dir: "{{ playbook_dir }}/../static/docs"
+
+- name: Verify the published manual
+  hosts: all
+  gather_facts: false
+  tags: [verify_manual]
+  vars:
+    foundation_links:
+      - https://www.eclipse.org/
+      - https://www.eclipse.org/legal/privacy/
+      - https://www.eclipse.org/legal/terms-of-use/
+      - https://www.eclipse.org/legal/compliance/
+      - https://www.eclipse.org/legal/
+  tasks:
+    - name: Fetch the manual homepage and Quick Start from the web service
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ paneval_web_port | default(8080) }}{{ item.path }}"
+        return_content: true
+        use_proxy: false
+      loop:
+        - path: /documents/
+          title: PanEval Docs
+        - path: /documents/manual/quick-start.html
+          title: Quick Start | PanEval Docs
+      register: manual_pages
+
+    - name: Check the page title, Foundation copyright and footer links
+      ansible.builtin.assert:
+        that:
+          - "('<title>' ~ item.item.title ~ '</title>') in item.content"
+          - "'Copyright © Eclipse Foundation AISBL. All Rights Reserved.' in footer"
+          - foundation_links | difference(footer | regex_findall('href="([^"]+)"')) | length == 0
+        fail_msg: "The expected manual page or Foundation footer is missing at {{ item.url }}"
+      vars:
+        footer: "{{ item.content | regex_findall('(?is)<footer[^>]*>.*?</footer>') | select('search', 'Eclipse Foundation AISBL') | join }}"
+      loop: "{{ manual_pages.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
