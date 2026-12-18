@@ -91,6 +91,16 @@ poetry install --no-root
     poetry run celery -A paneval worker -l INFO
     ```
 
+## Publish the website and manual
+
+From the repository root, publish both sites to the hosts in the deployment inventory:
+
+```sh
+ansible-playbook -i playbooks/hosts playbooks/site.yml
+```
+
+This builds the web app and the VitePress manual from the same checkout. It then checks the title, copyright notice and five Eclipse Foundation footer links on the [manual homepage](https://paneval.eclipse.org/documents/) and [Quick Start](https://paneval.eclipse.org/documents/manual/quick-start.html) through each host's web service. For a verification-only run, add `--tags verify_manual`. If the web service uses a host port other than 8080, pass `-e paneval_web_port=PORT`.
+
 ## Prepare Multi-modal Datasets
 
 Use the evalmm Python environment with the
